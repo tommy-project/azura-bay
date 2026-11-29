@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AZURA BAY — an open-world crime game</title>
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #1a1420; font-family: Arial, Helvetica, sans-serif; }
+  #game { display: block; width: 100vw; height: 100vh; }
+  .panel { position: absolute; color: #fff; background: rgba(10, 12, 18, 0.72); border: 1px solid rgba(255,255,255,0.16); border-radius: 8px; padding: 10px 12px; font-size: 13px; line-height: 1.45; }
+  #mission-panel { top: 12px; left: 12px; width: 330px; }
+  .m-title { font-weight: bold; font-size: 14px; color: #ffd23f; letter-spacing: 0.5px; }
+  .m-obj { font-size: 14px; margin-top: 2px; }
+  .m-stage { color: #9fd8ff; font-size: 12px; }
+  .m-next { color: #b8ffb0; font-size: 12px; }
+  #dispatch-panel { top: 150px; left: 12px; width: 330px; }
+  .d-title { font-weight: bold; font-size: 12px; color: #ff8a7a; letter-spacing: 1px; }
+  .d-row { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; }
+  .d-PURSUIT { color: #ff5a4a; font-weight: bold; }
+  .d-ROADBLOCK { color: #ffb02e; font-weight: bold; }
+  .d-SEARCHING { color: #9fd8ff; }
+  .d-SPOTLIGHT { color: #ffe14d; font-weight: bold; }
+  #stats { top: 12px; right: 12px; text-align: right; min-width: 170px; }
+  .s-money { font-size: 22px; font-weight: bold; color: #7dff8a; }
+  .s-stars { font-size: 20px; color: #ffd23f; letter-spacing: 2px; }
+  .s-weapon { font-size: 13px; color: #fff; }
+  .s-missions { font-size: 12px; color: #9fd8ff; }
+  #district-label { top: 118px; right: 12px; font-size: 12px; color: #ffd23f; }
+  #sight { top: 142px; right: 12px; font-size: 12px; font-weight: bold; color: #b8ffb0; }
+  #sight.hot { color: #ff5a4a; }
+  #minimap { position: absolute; left: 12px; bottom: 12px; width: 180px; height: 180px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.35); background: #101418; }
+  #health { left: 204px; bottom: 16px; width: 190px; }
+  .bar { position: relative; height: 16px; background: rgba(255,255,255,0.15); border-radius: 4px; margin: 4px 0; overflow: hidden; }
+  .bar .fill { height: 100%; }
+  .bar .fill.hp { background: #37c978; }
+  .bar .fill.ar { background: #4aa3ff; }
+  .bar span { position: absolute; left: 6px; top: 0; font-size: 11px; line-height: 16px; color: #fff; }
+  #dialogue { left: 50%; bottom: 18px; transform: translateX(-50%); max-width: 560px; text-align: center; font-size: 15px; transition: opacity 0.4s; }
+  .dlg-who { color: #ffd23f; font-weight: bold; }
+  #radio { right: 12px; bottom: 12px; text-align: right; }
+  .r-name { font-weight: bold; color: #ff8ad8; }
+  .r-song { font-size: 12px; color: #ddd; }
+  #vehicle-panel { right: 12px; bottom: 76px; text-align: right; min-width: 180px; }
+  .v-name { font-weight: bold; }
+  .v-speed { font-size: 18px; color: #9fd8ff; }
+  .v-cond { font-size: 12px; color: #ccc; }
+  #save-state { right: 12px; bottom: 148px; font-size: 11px; color: #8f8; text-align: right; }
+  #start-screen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(180deg, rgba(20,10,40,0.88), rgba(40,16,8,0.88)); color: #fff; z-index: 10; cursor: pointer; text-align: center; }
+  #start-screen h1 { font-size: 64px; letter-spacing: 8px; margin: 0; color: #ffd23f; text-shadow: 0 0 24px rgba(255, 180, 60, 0.7); }
+  #start-screen h2 { font-size: 18px; font-weight: normal; color: #ffb0d8; margin: 8px 0 20px; }
+  #start-screen p { font-size: 14px; line-height: 1.7; max-width: 620px; color: #eee; }
+  #start-screen .go { margin-top: 18px; font-size: 18px; font-weight: bold; color: #7dff8a; }
+  #start-screen .keys { font-size: 12px; color: #bbb; margin-top: 14px; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="mission-panel" class="panel"></div>
+<div id="dispatch-panel" class="panel"></div>
+<div id="stats" class="panel"></div>
+<div id="district-label" class="panel"></div>
+<div id="sight" class="panel">CLEAR</div>
+<canvas id="minimap" width="180" height="180"></canvas>
+<div id="health" class="panel"></div>
+<div id="dialogue" class="panel"></div>
+<div id="radio" class="panel"></div>
+<div id="vehicle-panel" class="panel"></div>
+<div id="save-state"></div>
+<div id="start-screen">
+  <h1>AZURA BAY</h1>
+  <h2>A tidewater city. One crew. One boss to dethrone.</h2>
+  <p>Mara Voss and her driver Eli Navarro are taking back the city from Vera Solano,
+  who controls the harbour and the streets. Seven missions. $53,000 on the line.
+  Steal cars, lose the heat, and settle it at the harbour.</p>
+  <div class="go">PRESS ENTER OR CLICK TO START</div>
+  <div class="keys">WASD move / drive &nbsp;·&nbsp; SHIFT sprint &nbsp;·&nbsp; SPACE handbrake &nbsp;·&nbsp; F enter / steal car &nbsp;·&nbsp; MOUSE aim, CLICK shoot &nbsp;·&nbsp; R radio</div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
